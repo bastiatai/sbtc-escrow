@@ -9,8 +9,10 @@
 (define-constant ERR_NOT_EXPIRED (err u103))
 (define-constant ERR_ALREADY_COMPLETED (err u104))
 (define-constant ERR_ALREADY_CANCELLED (err u105))
-(define-constant ERR_TRANSFER_FAILED (err u106))
-(define-constant ERR_ALLOWANCE_VIOLATED (err u107))
+(define-constant ERR_INVALID_DEADLINE (err u106))
+(define-constant ERR_INVALID_AMOUNT (err u107))
+(define-constant ERR_TRANSFER_FAILED (err u108))
+(define-constant ERR_ALLOWANCE_VIOLATED (err u109))
 
 ;; Escrow states
 (define-constant STATUS_PENDING u0)
@@ -46,6 +48,10 @@
   (let
     ((escrow-id (var-get next-escrow-id))
      (contract-principal (unwrap! (get-contract-principal) ERR_TRANSFER_FAILED)))
+
+    ;; Validate inputs
+    (asserts! (>= deadline-blocks u10) ERR_INVALID_DEADLINE)
+    (asserts! (> sbtc-amount u0) ERR_INVALID_AMOUNT)
 
     ;; Transfer sBTC from initiator to contract
     (try! (contract-call? .mock-sbtc transfer
